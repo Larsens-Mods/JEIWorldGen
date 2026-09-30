@@ -37,3 +37,10 @@ type = "optional"
 versionRange = "[${jei_version},)"
 ordering = "NONE"
 side = "CLIENT"
+
+[[dependencies.jeiworldgen]]
+modId = "roughlyenoughitems"
+type = "optional"
+versionRange = "[${rei_version},)"
+ordering = "NONE"
+side = "CLIENT"
