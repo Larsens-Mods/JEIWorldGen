@@ -308,8 +308,7 @@ public class WorldGenTypeHelper implements IRecipeCategoryExtension<WorldGenType
                 && mouseY >= COORDS_BASE_Y - COORDS_SIZE_Y - 1
                 && mouseY < COORDS_BASE_Y){
             Minecraft mc = Minecraft.getInstance();
-            int scaledWidth = mc.getWindow().getGuiScaledWidth();
-            double mouseXExact = mc.mouseHandler.xpos() * scaledWidth / (double) mc.getWindow().getWidth();
+            double mouseXExact = mc.mouseHandler.getScaledXPos(mc.getWindow());
             double mouseXFraction = mouseXExact - Math.floor(mouseXExact);
             mouseX += mouseXFraction;
 

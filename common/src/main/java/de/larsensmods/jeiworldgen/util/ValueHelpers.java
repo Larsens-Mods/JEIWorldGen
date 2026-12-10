@@ -5,22 +5,22 @@ import net.minecraft.world.level.levelgen.VerticalAnchor;
 public class ValueHelpers {
 
     public static int vertAnchorToInt(VerticalAnchor anchor, boolean applyOverworldContext){
-        switch (anchor) {
-            case VerticalAnchor.Absolute absolute -> {
-                return absolute.y();
+        switch (anchor.type()) {
+            case VerticalAnchor.Type.ABSOLUTE -> {
+                return anchor.offset();
             }
-            case VerticalAnchor.AboveBottom aboveBottom -> {
+            case VerticalAnchor.Type.ABOVE_BOTTOM -> {
                 if (applyOverworldContext) {
-                    return -64 + aboveBottom.offset();
+                    return -64 + anchor.offset();
                 } else {
-                    return aboveBottom.offset();
+                    return anchor.offset();
                 }
             }
-            case VerticalAnchor.BelowTop belowTop -> {
+            case VerticalAnchor.Type.BELOW_TOP -> {
                 if (applyOverworldContext) {
-                    return 320 - belowTop.offset();
+                    return 320 - anchor.offset();
                 } else {
-                    return 256 - belowTop.offset();
+                    return 256 - anchor.offset();
                 }
             }
             default -> {

@@ -218,7 +218,7 @@ public class JEIWorldGenCategory implements IRecipeCategory<WorldGenTypeHelper> 
                 InputConstants.Key key = input.getKey();
                 if(input.isSimulate() && key.getType() == InputConstants.Type.MOUSE && key.getValue() == InputConstants.MOUSE_BUTTON_LEFT){
                     Minecraft.getInstance().getSoundManager().play(
-                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f)
+                            SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0f, 1.0f)
                     );
                     Screen currentScreen = Minecraft.getInstance().gui.screen();
                     Minecraft.getInstance().setScreenAndShow(
