@@ -1,0 +1,16 @@
+{
+  "emi.category.jeiworldgen.world_generation": "世界生成",
+  "jeiwg.title": "世界生成",
+  "jeiwg.biomes": "生物群系：",
+  "jeiwg.biome_search": "搜索生物群系",
+  "jeiwg.no_data": "JEI 世界生成未能加载数据。联机时请确认服务端已安装 JEI WorldGen，也可以先进入一个单人世界来获取世界生成数据。",
+
+  "jeiwg.biome_tooltip.view_more_biomes": "另有 %s 个群系（点击查看完整列表）",
+
+  "jeiwg.spawnattempts": "最大生成尝试次数：%s",
+  "jeiwg.maxblobsize": "最大矿团大小：%s",
+
+  "jeiwg.loot_info.fortune": "时运可增加掉落数量",
+  "jeiwg.loot_info.silk_touch": "使用精准采集获得",
+  "jeiwg.loot_info.count": "%s 至 %s"
+}
