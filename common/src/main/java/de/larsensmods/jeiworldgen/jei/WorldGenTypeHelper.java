@@ -3,6 +3,7 @@ package de.larsensmods.jeiworldgen.jei;
 import de.larsensmods.jeiworldgen.JEIWorldGenMod;
 import de.larsensmods.jeiworldgen.client.ClientDataStore;
 import de.larsensmods.jeiworldgen.client.OreGenData;
+import de.larsensmods.jeiworldgen.client.utils.BiomeLabel;
 import de.larsensmods.jeiworldgen.client.utils.RenderUtils;
 import de.larsensmods.jeiworldgen.config.ConfigManager;
 import de.larsensmods.jeiworldgen.mixin.*;
@@ -236,7 +237,7 @@ public class WorldGenTypeHelper implements IRecipeCategoryExtension {
     }
 
     public String getBiomeString(){
-        return biomes.stream().toList().get(0).toString() + (biomes.size() > 1 ? " (+" + (biomes.size() - 1) + ")" : "");
+        return BiomeLabel.of(biomes.iterator().next()).name() + (biomes.size() > 1 ? " (+" + (biomes.size() - 1) + ")" : "");
     }
 
     public List<ResourceLocation> getBiomeStrings(){
@@ -244,10 +245,10 @@ public class WorldGenTypeHelper implements IRecipeCategoryExtension {
     }
 
     private List<MutableComponent> getBiomeInfoComponent(){
-        List<String> info = biomes.stream().map(ResourceLocation::toString).toList();
+        List<String> info = biomes.stream().limit(5).map(BiomeLabel::of).map(BiomeLabel::withId).toList();
         List<MutableComponent> components;
-        if(info.size() > 5){
-            components = new ArrayList<>(info.subList(0, 5).stream().map(Component::literal).toList());
+        if(biomes.size() > 5){
+            components = new ArrayList<>(info.stream().map(Component::literal).toList());
             components.add(Component.translatable("jeiwg.biome_tooltip.view_more_biomes", biomes.size() - 5).withStyle(ChatFormatting.GOLD, ChatFormatting.ITALIC));
         }else{
             components = info.stream().map(Component::literal).toList();
