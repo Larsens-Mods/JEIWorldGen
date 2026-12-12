@@ -1,11 +1,13 @@
 package de.larsensmods.jeiworldgen.gui;
 
+import de.larsensmods.jeiworldgen.client.utils.BiomeLabel;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.locale.Language;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 
@@ -17,7 +19,7 @@ public class BiomeListScreen extends Screen {
 
     private final Screen parent;
 
-    private final Map<String, List<String>> namespaceSplitBiomes = new HashMap<>();
+    private final Map<String, List<ResourceLocation>> namespaceSplitBiomes = new HashMap<>();
     private final List<String> biomeNamespaces;
 
     private boolean closed = false;
@@ -29,6 +31,8 @@ public class BiomeListScreen extends Screen {
     private int pageCount = 0;
     private int renderLinesPerPage = 0;
     private List<Component> renderLines;
+    private Language renderedLanguage;
+    private String renderedSearchTerm;
 
     public BiomeListScreen(List<ResourceLocation> biomes, Screen parent){
         super(Component.empty());
@@ -38,7 +42,7 @@ public class BiomeListScreen extends Screen {
             if(!namespaceSplitBiomes.containsKey(biome.getNamespace())){
                 namespaceSplitBiomes.put(biome.getNamespace(), new ArrayList<>());
             }
-            namespaceSplitBiomes.get(biome.getNamespace()).add(biome.getPath());
+            namespaceSplitBiomes.get(biome.getNamespace()).add(biome);
         }
 
         this.biomeNamespaces = namespaceSplitBiomes.keySet().stream().sorted((first, second) -> {
@@ -53,7 +57,7 @@ public class BiomeListScreen extends Screen {
         }).toList();
 
         for(String namespace : this.biomeNamespaces){
-            this.namespaceSplitBiomes.get(namespace).sort(String::compareTo);
+            this.namespaceSplitBiomes.get(namespace).sort(Comparator.comparing(ResourceLocation::getPath));
         }
     }
 
@@ -87,6 +91,10 @@ public class BiomeListScreen extends Screen {
         }
 
         searchBox = new EditBox(this.font, this.width / 2 - 58, 40, 116, 20, Component.translatable("jeiwg.biome_search"));
+        searchBox.setMaxLength(256);
+        searchBox.setHint(Component.translatable("jeiwg.biome_search"));
+        searchBox.setValue(searchTerm);
+        renderedSearchTerm = null;
         searchBox.setResponder(newText -> this.searchTerm = newText);
 
         this.addRenderableWidget(closeButton);
@@ -129,27 +137,35 @@ public class BiomeListScreen extends Screen {
     }
 
     private void recalcRenderLines(int renderAreaHeight){
-        this.renderLinesPerPage = renderAreaHeight / this.paddedLineHeight;
+        int linesPerPage = Math.max(1, renderAreaHeight / this.paddedLineHeight);
+        Language language = Language.getInstance();
+        if(linesPerPage == renderLinesPerPage && language == renderedLanguage && searchTerm.equals(renderedSearchTerm)){
+            return;
+        }
+        this.renderLinesPerPage = linesPerPage;
+        this.renderedLanguage = language;
+        this.renderedSearchTerm = searchTerm;
 
         String[] searchTerms = searchTerm.split(" ");
         String namespaceFilter = null;
         StringBuilder biomeFilterBuilder = new StringBuilder();
         for(String term : searchTerms){
             if(term.startsWith("@")){
-                namespaceFilter = term.toLowerCase().substring(1);
+                namespaceFilter = term.toLowerCase(Locale.ROOT).substring(1);
             }else{
                 biomeFilterBuilder.append(" ").append(term);
             }
         }
-        String biomeFilter = biomeFilterBuilder.isEmpty() ? "" : biomeFilterBuilder.substring(1).toLowerCase();
+        String biomeFilter = biomeFilterBuilder.isEmpty() ? "" : biomeFilterBuilder.substring(1).toLowerCase(Locale.ROOT);
 
         List<Component> newRenderComponents = new ArrayList<>();
         for(String namespace : biomeNamespaces){
-            if(namespaceFilter != null && !namespace.toLowerCase().contains(namespaceFilter)) continue;
+            if(namespaceFilter != null && !namespace.contains(namespaceFilter)) continue;
             List<Component> biomeComps = new ArrayList<>();
-            for(String biome : namespaceSplitBiomes.get(namespace)){
-                if(biome.toLowerCase().contains(biomeFilter)) {
-                    biomeComps.add(Component.literal(namespace + ":" + biome));
+            for(ResourceLocation biome : namespaceSplitBiomes.get(namespace)){
+                BiomeLabel label = BiomeLabel.of(biome);
+                if(label.matches(biomeFilter)) {
+                    biomeComps.add(Component.literal(label.withId()));
                 }
             }
             if(!biomeComps.isEmpty()) {
